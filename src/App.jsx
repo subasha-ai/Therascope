@@ -2470,7 +2470,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                   {hideRevenue ? '👁️ Revenue hidden — click to show' : '🙈 Hide Med B Revenue (for DOR-safe screenshots)'}
                 </button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
 
                 {/* Q1 Card — Jan / Feb / Mar trend */}
                 {(() => {
