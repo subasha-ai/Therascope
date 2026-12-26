@@ -3293,7 +3293,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-white/10 bg-white/5">
-                          {['Month','Prod %','CPM','Mode %','UPV','Med B Rev'].map(h => (
+                          {['Month','Prod %','CPM','Mode %','Med B % on CL','Med B Rev'].map(h => (
                             <th key={h} className="py-2 px-4 text-left text-xs font-bold text-slate-400 uppercase">{h}</th>
                           ))}
                         </tr>
@@ -3305,7 +3305,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                             <td className={`py-2 px-4 font-black text-xs ${prodColor(r.productivity, getGoals(restrictedFacility).productivity)}`}>{r.productivity.toFixed(1)}%</td>
                             <td className={`py-2 px-4 font-black text-xs ${cpmColor(r.cpm, getGoals(restrictedFacility).cpm)}`}>${Math.trunc(r.cpm*100)/100}</td>
                             <td className={`py-2 px-4 font-black text-xs ${modeColor(r.modeOfTreatment, getGoals(restrictedFacility).mode)}`}>{r.modeOfTreatment.toFixed(1)}%</td>
-                            <td className="py-2 px-4 text-slate-300 text-xs">{r.unitsPerVisit.toFixed(2)}</td>
+                            <td className={`py-2 px-4 font-black text-xs ${r.medBEligible>0 ? ((r.medBCaseload/r.medBEligible*100>=getGoals(restrictedFacility).medB)?'text-emerald-300':'text-amber-300') : 'text-slate-500'}`}>{r.medBEligible>0 ? Math.round(r.medBCaseload/r.medBEligible*100)+'%' : '—'} {r.medBEligible>0 && <span className="text-slate-500 font-bold">({r.medBCaseload}/{r.medBEligible})</span>}</td>
                             <td className="py-2 px-4 text-emerald-300 font-bold text-xs">${(r.medicareMPPRRevenue/1000).toFixed(1)}k</td>
                           </tr>
                         ))}
