@@ -867,6 +867,7 @@ export default function App() {
       avgProd:    (recs.reduce((s,r) => s + mtd(r,'productivityMTD','productivity'), 0) / recs.length).toFixed(1),
       avgCPM:     (recs.reduce((s,r) => s + mtd(r,'cpmMTD','cpm'),                  0) / recs.length).toFixed(2),
       totalUnits: recs.reduce((s,r) => s + (r.medBUnitsMTD || r.medBUnitsThisWeek || 0), 0),
+      medBPct:    (() => { const el = recs.reduce((s,r)=>s+(r.medBEligible||0),0); const cl = recs.reduce((s,r)=>s+(r.medBCaseload||0),0); return el>0 ? (cl/el*100).toFixed(1) : '0.0'; })(),
       totalRev:   recs.reduce((s,r) => s + (r.medicareMPPRRevenueMTD || r.medicareMPPRRevenue || 0), 0),
       totalRespRev: recs.reduce((s,r) => s + (r.respMedBRevenueMTD || 0), 0),
       atGoalProd: recs.filter(r => mtd(r,'productivityMTD','productivity') >= getGoals(r.facility).productivity).length,
@@ -2482,6 +2483,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                     { label:'Avg Productivity', key:'avgProd',     fmt: v=>v+'%',                                    good: v=>parseFloat(v)>=84 },
                     { label:'Avg CPM',           key:'avgCPM',     fmt: v=>'$'+v,                                    good: v=>parseFloat(v)<=1.45 },
                     { label:'Med B Units',       key:'totalUnits', fmt: v=>v.toLocaleString(),                       good: null },
+                    { label:'Med B % on Caseload', key:'medBPct', fmt: v=>v+'%', good: v=>parseFloat(v)>=50 },
                     { label:'Med B Revenue',     key:'totalAllRev',fmt: v=>'$'+(v/1000).toFixed(0)+'k',             good: null },
                     { label:'At Prod Goal',      key:'atGoalProd', fmt: (v,t)=>v+' / '+t, good: (v,t)=>v>=t*0.7,   isGoal:true },
                     { label:'At CPM Goal',       key:'atGoalCPM',  fmt: (v,t)=>v+' / '+t, good: (v,t)=>v>=t*0.7,   isGoal:true },
@@ -2535,6 +2537,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                     { label:'Avg Productivity', key:'avgProd',      fmt: v=>v+'%',                                   good: v=>parseFloat(v)>=84 },
                     { label:'Avg CPM',           key:'avgCPM',      fmt: v=>'$'+v,                                   good: v=>parseFloat(v)<=1.45 },
                     { label:'Med B Units',       key:'totalUnits',  fmt: v=>v.toLocaleString(),                      good: null },
+                    { label:'Med B % on Caseload', key:'medBPct', fmt: v=>v+'%', good: v=>parseFloat(v)>=50 },
                     { label:'Med B Revenue',     key:'totalAllRev', fmt: v=>'$'+(v/1000).toFixed(0)+'k',            good: null },
                     { label:'At Prod Goal',      key:'atGoalProd',  fmt: (v,t)=>v+' / '+t, good:(v,t)=>v>=t*0.7,   isGoal:true },
                     { label:'At CPM Goal',       key:'atGoalCPM',   fmt: (v,t)=>v+' / '+t, good:(v,t)=>v>=t*0.7,   isGoal:true },
@@ -2592,6 +2595,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                     { label:'Avg Productivity', key:'avgProd',     fmt: v=>v+'%',                                    good: v=>parseFloat(v)>=84 },
                     { label:'Avg CPM',           key:'avgCPM',     fmt: v=>'$'+v,                                    good: v=>parseFloat(v)<=1.45 },
                     { label:'Med B Units',       key:'totalUnits', fmt: v=>v.toLocaleString(),                       good: null },
+                    { label:'Med B % on Caseload', key:'medBPct', fmt: v=>v+'%', good: v=>parseFloat(v)>=50 },
                     { label:'Med B Revenue',     key:'totalAllRev',fmt: v=>'$'+(v/1000).toFixed(0)+'k',             good: null },
                     { label:'At Prod Goal',      key:'atGoalProd', fmt: (v,t)=>v+' / '+t, good: (v,t)=>v>=t*0.7,   isGoal:true },
                     { label:'At CPM Goal',       key:'atGoalCPM',  fmt: (v,t)=>v+' / '+t, good: (v,t)=>v>=t*0.7,   isGoal:true },
@@ -2648,6 +2652,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                     { label:'Avg Productivity', key:'avgProd',     fmt: v=>v+'%',                                    good: v=>parseFloat(v)>=84 },
                     { label:'Avg CPM',           key:'avgCPM',     fmt: v=>'$'+v,                                    good: v=>parseFloat(v)<=1.45 },
                     { label:'Med B Units',       key:'totalUnits', fmt: v=>v.toLocaleString(),                       good: null },
+                    { label:'Med B % on Caseload', key:'medBPct', fmt: v=>v+'%', good: v=>parseFloat(v)>=50 },
                     { label:'Med B Revenue',     key:'totalAllRev',fmt: v=>'$'+(v/1000).toFixed(0)+'k',             good: null },
                     { label:'At Prod Goal',      key:'atGoalProd', fmt: (v,t)=>v+' / '+t, good: (v,t)=>v>=t*0.7,   isGoal:true },
                     { label:'At CPM Goal',       key:'atGoalCPM',  fmt: (v,t)=>v+' / '+t, good: (v,t)=>v>=t*0.7,   isGoal:true },
@@ -2712,23 +2717,23 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                       <tr className="border-b border-white/10 bg-white/5">
                         <th className="text-left py-3 px-4 text-slate-400 font-bold uppercase text-xs sticky left-0 bg-slate-900/90">Facility</th>
                         <th className="py-3 px-2 text-slate-400 font-bold uppercase text-xs text-center">Rgn</th>
-                        <th colSpan={12} className="py-3 px-2 text-cyan-400 font-bold uppercase text-xs text-center border-l border-white/10">Q1</th>
-                        <th colSpan={12} className="py-3 px-2 text-cyan-300 font-bold uppercase text-xs text-center border-l border-white/10">Q2</th>
-                        <th colSpan={12} className="py-3 px-2 text-cyan-200 font-bold uppercase text-xs text-center border-l border-white/10">Q3</th>
-                        <th colSpan={12} className="py-3 px-2 text-cyan-100 font-bold uppercase text-xs text-center border-l border-white/10">Q4</th>
+                        <th colSpan={15} className="py-3 px-2 text-cyan-400 font-bold uppercase text-xs text-center border-l border-white/10">Q1</th>
+                        <th colSpan={15} className="py-3 px-2 text-cyan-300 font-bold uppercase text-xs text-center border-l border-white/10">Q2</th>
+                        <th colSpan={15} className="py-3 px-2 text-cyan-200 font-bold uppercase text-xs text-center border-l border-white/10">Q3</th>
+                        <th colSpan={15} className="py-3 px-2 text-cyan-100 font-bold uppercase text-xs text-center border-l border-white/10">Q4</th>
                       </tr>
                       <tr className="border-b border-white/10">
                         <th className="sticky left-0 bg-slate-900/90 py-1"></th><th></th>
-                        {EXEC_MONTHS.slice(0,3).map(m => ['Prod','CPM','Mode','Rev'].map(col => (
+                        {EXEC_MONTHS.slice(0,3).map(m => ['Prod','CPM','Mode','Med B%','Rev'].map(col => (
                           <th key={m.label+col} className="py-2 px-2 text-cyan-600 font-bold text-xs text-center">{m.label.slice(0,3)} {col}</th>
                         )))}
-                        {EXEC_MONTHS.slice(3,6).map(m => ['Prod','CPM','Mode','Rev'].map(col => (
+                        {EXEC_MONTHS.slice(3,6).map(m => ['Prod','CPM','Mode','Med B%','Rev'].map(col => (
                           <th key={m.label+col} className="py-2 px-2 text-cyan-600 font-bold text-xs text-center">{m.label.slice(0,3)} {col}</th>
                         )))}
-                        {EXEC_MONTHS.slice(6,9).map(m => ['Prod','CPM','Mode','Rev'].map(col => (
+                        {EXEC_MONTHS.slice(6,9).map(m => ['Prod','CPM','Mode','Med B%','Rev'].map(col => (
                           <th key={m.label+col} className="py-2 px-2 text-cyan-600 font-bold text-xs text-center">{m.label.slice(0,3)} {col}</th>
                         )))}
-                        {EXEC_MONTHS.slice(9).map(m => ['Prod','CPM','Mode','Rev'].map(col => (
+                        {EXEC_MONTHS.slice(9).map(m => ['Prod','CPM','Mode','Med B%','Rev'].map(col => (
                           <th key={m.label+col} className="py-2 px-2 text-cyan-600 font-bold text-xs text-center">{m.label.slice(0,3)} {col}</th>
                         )))}
                       </tr>
@@ -2738,7 +2743,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                         const isNewRegion = ri===0 || row.region !== facilityRows[ri-1].region;
                         return (
                           <React.Fragment key={ri}>
-                            {isNewRegion && <tr className="bg-white/5"><td colSpan={50} className="py-2 px-4 text-xs font-black uppercase tracking-widest text-slate-400">{row.region}</td></tr>}
+                            {isNewRegion && <tr className="bg-white/5"><td colSpan={62} className="py-2 px-4 text-xs font-black uppercase tracking-widest text-slate-400">{row.region}</td></tr>}
                             <tr className="border-b border-white/5 hover:bg-white/5">
                               <td className="py-2 px-4 text-white font-bold text-xs sticky left-0 bg-slate-900/80 whitespace-nowrap">{shortName(row.facility)}</td>
                               <td className="py-2 px-2 text-center">
@@ -2749,6 +2754,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                                 const c = rec ? mtd(rec,'cpmMTD','cpm') : null;
                                 const mo = rec ? mtd(rec,'modeOfTreatmentMTD','modeOfTreatment') : null;
                                 const rv = rec ? mtd(rec,'medicareMPPRRevenueMTD','medicareMPPRRevenue') : null;
+                                const mb = rec && rec.medBEligible>0 ? rec.medBCaseload/rec.medBEligible*100 : null;
                                 const cell = (val, good, fmt) => (
                                   <td key={Math.random()} className={`py-2 px-2 text-center text-xs font-bold ${val===null?'text-slate-600':good===null?'text-slate-300':good?'text-emerald-300 bg-emerald-500/5':'text-rose-300 bg-rose-500/5'}`}>
                                     {val===null?'—':fmt(val)}
@@ -2759,6 +2765,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                                     {cell(p, p!==null?p>=getGoals(row.facility).productivity:null, v=>v.toFixed(1)+'%')}
                                     {cell(c, c!==null?Math.trunc(c*100)/100<=getGoals(row.facility).cpm:null, v=>'$'+v.toFixed(2))}
                                     {cell(mo,mo!==null?parseFloat(mo.toFixed(1))>=getGoals(row.facility).mode:null, v=>v.toFixed(1)+'%')}
+                                    {cell(mb, mb!==null?mb>=getGoals(row.facility).medB:null, v=>Math.round(v)+'%')}
                                     {cell(rv,null, v=>'$'+(v/1000).toFixed(1)+'k')}
                                   </React.Fragment>
                                 );
@@ -3228,7 +3235,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                       <table className="w-full">
                         <thead>
                           <tr className="border-b border-white/10 bg-white/5">
-                            {[{k:'facility',label:'Facility'},{k:'productivity',label:'Productivity'},{k:'cpm',label:'CPM'},{k:'modeOfTreatment',label:'Mode %'},{k:'medBCaseload',label:'Caseload'},{k:'score',label:'Goals'}].map(col => (
+                            {[{k:'facility',label:'Facility'},{k:'productivity',label:'Productivity'},{k:'cpm',label:'CPM'},{k:'modeOfTreatment',label:'Mode %'},{k:'medBCaseload',label:'Med B % on CL'},{k:'score',label:'Goals'}].map(col => (
                               <th key={col.k}
                                 onClick={() => { if(dorLeaderboardSort===col.k) setDorLeaderboardDir(d=>d==='asc'?'desc':'asc'); else { setDorLeaderboardSort(col.k); setDorLeaderboardDir(col.k==='cpm'?'asc':'desc'); }}}
                                 className="py-3 px-4 text-slate-400 font-bold text-xs uppercase cursor-pointer hover:text-white select-none text-left">
@@ -3264,7 +3271,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                                 <td className={`py-3 px-4 text-sm font-black ${prodColor(p, fg.productivity)}`}>{p.toFixed(1)}%</td>
                                 <td className={`py-3 px-4 text-sm font-black ${cpmColor(c, fg.cpm)}`}>${Math.trunc(c*100)/100}</td>
                                 <td className={`py-3 px-4 text-sm font-black ${modeColor(mo, fg.mode)}`}>{mo.toFixed(1)}%</td>
-                                <td className="py-3 px-4 text-sm font-bold text-white">{f.medBCaseload||0}</td>
+                                <td className={`py-3 px-4 text-sm font-black ${(f.medBEligible>0 && f.medBCaseload/f.medBEligible*100>=fg.medB)?'text-emerald-300':'text-amber-300'}`}>{f.medBEligible>0 ? Math.round(f.medBCaseload/f.medBEligible*100)+'%' : '—'} <span className="text-slate-500 font-bold text-xs">({f.medBCaseload||0}/{f.medBEligible||0})</span></td>
                                 <td className="py-3 px-4"><span className={`px-2 py-1 rounded-lg text-xs font-black ${scoreBadge(sc)}`}>{sc}/4</span></td>
                               </tr>
                             );
@@ -3392,6 +3399,7 @@ Include 2-3 buildings in topPerformers and 2-3 in needsAttention. Write a deepDi
                                 { label:'UPV MTD',       val:upv.toFixed(2),    color:'text-slate-200' },
                                 { label:'Eligible',      val:String(facility.medBEligible||0), color:'text-purple-300' },
                                 { label:'On Caseload',   val:String(facility.medBCaseload||0), color:'text-indigo-300' },
+                                { label:'Med B % on CL', val:(facility.medBEligible>0 ? Math.round(facility.medBCaseload/facility.medBEligible*100)+'%' : '—'), color:(facility.medBEligible>0 && facility.medBCaseload/facility.medBEligible*100>=getGoals(facility.facility).medB)?'text-emerald-300':'text-amber-300' },
                                 { label:'Med B Units MTD', val:units.toLocaleString(), color:'text-blue-300' },
                                 { label:'Revenue MTD',   val:'$'+(rev/1000).toFixed(1)+'k', color:'text-emerald-300' },
                               ].map((m,i) => (
